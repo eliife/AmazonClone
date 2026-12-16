@@ -1,0 +1,16 @@
+import { NavigatorScreenParams } from '@react-navigation/native';
+
+export type MainTabParamList = {
+  Home: undefined;
+  Profile: undefined;
+  Cart: undefined;
+  Categories: undefined;
+};
+
+export type RootStackParamList = {
+  Main: NavigatorScreenParams<MainTabParamList>;
+  Products: { category?: string } | undefined;
+  ProductDetail: { productId: number };
+  Login: undefined;
+  Register: undefined;
+};

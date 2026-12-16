@@ -43,7 +43,7 @@ export default function AppNavigator() {
         <Stack.Screen
           name="Register"
           component={RegisterScreen}
-          options={{ title: 'Hesap Oluştur', ...headerOptions }}
+          options={{ headerShown: false }}
         />
       </Stack.Navigator>
     </NavigationContainer>

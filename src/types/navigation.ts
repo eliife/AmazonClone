@@ -12,5 +12,5 @@ export type RootStackParamList = {
   Products: { category?: string } | undefined;
   ProductDetail: { productId: number };
   Login: undefined;
-  Register: undefined;
+  Register: { email?: string } | undefined;
 };

@@ -47,7 +47,12 @@ export default function CategoriesScreen() {
     navigation.navigate('Products', { category: trimmed });
   };
 
-  const handleShortcutPress = () => {
+  const handleShortcutPress = (shortcut: (typeof SHORTCUTS)[number]) => {
+    if (shortcut.id === 'account') {
+      navigation.navigate('Main', { screen: 'Profile' });
+      return;
+    }
+
     Alert.alert('Bilgi', 'Bu özellik demo sürümünde bulunmuyor.', [
       { text: 'OK' },
     ]);
@@ -93,7 +98,7 @@ export default function CategoriesScreen() {
               key={shortcut.id}
               style={styles.shortcutChip}
               activeOpacity={0.75}
-              onPress={handleShortcutPress}
+              onPress={() => handleShortcutPress(shortcut)}
             >
               <Text style={styles.shortcutText}>{shortcut.label}</Text>
             </TouchableOpacity>

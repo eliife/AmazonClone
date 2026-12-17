@@ -11,11 +11,6 @@ import { RootStackParamList } from '../types/navigation';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-const headerOptions = {
-  headerStyle: { backgroundColor: '#131921' },
-  headerTintColor: '#FFFFFF',
-};
-
 export default function AppNavigator() {
   return (
     <NavigationContainer>
@@ -28,7 +23,7 @@ export default function AppNavigator() {
         <Stack.Screen
           name="Products"
           component={ProductsScreen}
-          options={{ title: 'Ürünler', ...headerOptions }}
+          options={{ title: 'Ürünler', headerShown: false }}
         />
         <Stack.Screen
           name="ProductDetail"
@@ -38,7 +33,7 @@ export default function AppNavigator() {
         <Stack.Screen
           name="Login"
           component={LoginScreen}
-          options={{ title: 'Giriş Yap', ...headerOptions }}
+          options={{ title: 'Giriş Yap', headerShown: false }}
         />
         <Stack.Screen
           name="Register"

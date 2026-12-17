@@ -5,6 +5,7 @@ import {
   ScrollView,
   ActivityIndicator,
   TouchableOpacity,
+  Alert,
   StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -30,13 +31,68 @@ const FEATURES = [
   },
 ];
 
+const CHIPS = ['Siparişler', 'Tekrar Satın Alın', 'Hesap', 'Listeler'];
+
+function notAvailable() {
+  Alert.alert('Bilgi', 'Bu özellik demo sürümünde bulunmuyor.');
+}
+
+function Avatar() {
+  return (
+    <View style={styles.avatar}>
+      <View style={styles.avatarHead} />
+      <View style={styles.avatarBody} />
+    </View>
+  );
+}
+
+function OutlineButton({
+  label,
+  onPress,
+  style,
+}: {
+  label: string;
+  onPress: () => void;
+  style?: object;
+}) {
+  return (
+    <TouchableOpacity style={[styles.outlineButton, style]} onPress={onPress}>
+      <Text style={styles.outlineText}>{label}</Text>
+    </TouchableOpacity>
+  );
+}
+
+function Section({
+  title,
+  withArrow,
+  children,
+}: {
+  title: string;
+  withArrow?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <View style={styles.section}>
+      <TouchableOpacity
+        style={styles.sectionHeader}
+        activeOpacity={withArrow ? 0.6 : 1}
+        onPress={withArrow ? notAvailable : undefined}
+      >
+        <Text style={styles.sectionTitle}>{title}</Text>
+        {withArrow ? <Text style={styles.arrow}>→</Text> : null}
+      </TouchableOpacity>
+      {children}
+    </View>
+  );
+}
+
 export default function ProfileScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const dispatch = useAppDispatch();
   const { user, initializing } = useAppSelector(state => state.auth);
 
-  const greeting = user ? `Merhaba, ${user.displayName || 'Kullanıcı'}` : 'Merhaba';
+  const firstName = (user?.displayName || 'Kullanıcı').trim().split(' ')[0];
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
@@ -46,9 +102,15 @@ export default function ProfileScreen() {
 
       <View style={styles.body}>
         <View style={styles.greetingRow}>
-          <Text style={styles.greeting}>{greeting}</Text>
+          <View style={styles.greetingLeft}>
+            {user ? <Avatar /> : null}
+            <Text style={styles.greeting}>
+              {user ? `Merhaba, ${firstName}` : 'Merhaba'}
+            </Text>
+          </View>
           <View style={styles.rightIcons}>
             <Text style={styles.gear}>⚙️</Text>
+            {user ? <Text style={styles.bell}>🔔</Text> : null}
             <Text style={styles.flag}>🇹🇷</Text>
             <Text style={styles.lang}>TR</Text>
           </View>
@@ -59,15 +121,75 @@ export default function ProfileScreen() {
             <ActivityIndicator size="large" color="#FF9900" />
           </View>
         ) : user ? (
-          <View style={styles.content}>
-            <Text style={styles.email}>{user.email}</Text>
-            <TouchableOpacity
-              style={[styles.button, styles.grayButton]}
-              onPress={() => dispatch(logoutUser())}
+          <ScrollView contentContainerStyle={styles.loggedContent}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chips}
             >
-              <Text style={styles.buttonText}>Çıkış yap</Text>
-            </TouchableOpacity>
-          </View>
+              {CHIPS.map(chip => (
+                <TouchableOpacity
+                  key={chip}
+                  style={styles.chip}
+                  onPress={notAvailable}
+                >
+                  <Text style={styles.chipText}>{chip}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+
+            <Section title="Siparişlerim">
+              <Text style={styles.sectionText}>
+                Merhaba, yeni siparişiniz yok.
+              </Text>
+              <OutlineButton
+                label="Ana sayfaya dön"
+                onPress={() => navigation.navigate('Main', { screen: 'Home' })}
+              />
+            </Section>
+
+            <Section title="Tekrar Satın Al" withArrow>
+              <Text style={styles.sectionText}>
+                Tekrar Satın Al'da başkalarının yeniden sipariş ettiği ürünleri
+                görün
+              </Text>
+              <OutlineButton
+                label="Tekrar Satın Al sayfasını ziyaret edin"
+                onPress={notAvailable}
+              />
+            </Section>
+
+            <Section title="Listeler ve Kayıtlar" withArrow>
+              <Text style={styles.sectionText}>Hiç liste oluşturmadınız.</Text>
+              <OutlineButton label="Bir Liste Oluştur" onPress={notAvailable} />
+            </Section>
+
+            <Section title="Hesabım" withArrow>
+              <View style={styles.buttonRow}>
+                <OutlineButton
+                  label="Ödemeleriniz"
+                  onPress={notAvailable}
+                  style={styles.rowButton}
+                />
+                <OutlineButton
+                  label="Adres Defteri"
+                  onPress={notAvailable}
+                  style={styles.rowButton}
+                />
+                <OutlineButton
+                  label="Siparişleriniz"
+                  onPress={notAvailable}
+                  style={styles.rowButton}
+                />
+              </View>
+            </Section>
+
+            <OutlineButton
+              label="Çıkış yap"
+              onPress={() => dispatch(logoutUser())}
+              style={styles.logout}
+            />
+          </ScrollView>
         ) : (
           <ScrollView contentContainerStyle={styles.content}>
             <Text style={styles.title}>En iyi deneyim için oturum açın</Text>
@@ -120,12 +242,81 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     backgroundColor: '#FFFFFF',
   },
+  greetingLeft: { flexDirection: 'row', alignItems: 'center' },
   greeting: { fontSize: 14, color: '#131921' },
+  avatar: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: '#8A9099',
+    marginRight: 8,
+    overflow: 'hidden',
+    alignItems: 'center',
+  },
+  avatarHead: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#FFFFFF',
+    marginTop: 4,
+  },
+  avatarBody: {
+    width: 18,
+    height: 12,
+    borderTopLeftRadius: 9,
+    borderTopRightRadius: 9,
+    backgroundColor: '#FFFFFF',
+    marginTop: 2,
+  },
   rightIcons: { flexDirection: 'row', alignItems: 'center' },
   gear: { fontSize: 18, marginRight: 14 },
+  bell: { fontSize: 18, marginRight: 14 },
   flag: { fontSize: 14, marginRight: 4 },
   lang: { fontSize: 13, color: '#131921' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+
+  loggedContent: { paddingBottom: 32 },
+  chips: { paddingHorizontal: 12, paddingBottom: 8 },
+  chip: {
+    borderWidth: 1,
+    borderColor: '#BFC3C7',
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    marginRight: 8,
+    backgroundColor: '#FFFFFF',
+  },
+  chipText: { fontSize: 14, color: '#131921' },
+  section: { paddingHorizontal: 12, marginTop: 18 },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  sectionTitle: { fontSize: 20, fontWeight: 'bold', color: '#131921' },
+  arrow: { fontSize: 22, color: '#131921' },
+  sectionText: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#131921',
+    marginBottom: 10,
+  },
+  outlineButton: {
+    borderWidth: 1,
+    borderColor: '#A2A6AC',
+    borderRadius: 8,
+    backgroundColor: '#FFFFFF',
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  outlineText: { fontSize: 14, color: '#131921', textAlign: 'center' },
+  buttonRow: { flexDirection: 'row' },
+  rowButton: { flex: 1, marginRight: 8 },
+  logout: { marginHorizontal: 12, marginTop: 28 },
+
   content: { padding: 16 },
   title: {
     fontSize: 20,
@@ -134,7 +325,6 @@ const styles = StyleSheet.create({
     marginTop: 12,
     marginBottom: 20,
   },
-  email: { textAlign: 'center', color: '#6B7280', marginVertical: 20 },
   button: {
     borderRadius: 8,
     paddingVertical: 12,

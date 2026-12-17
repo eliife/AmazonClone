@@ -33,7 +33,7 @@ export default function AppNavigator() {
         <Stack.Screen
           name="ProductDetail"
           component={ProductDetailScreen}
-          options={{ title: 'Ürün Detayı', ...headerOptions }}
+          options={{ headerShown: false }}
         />
         <Stack.Screen
           name="Login"

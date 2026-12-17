@@ -18,6 +18,7 @@ export default function MainTabNavigator() {
   return (
     <Tab.Navigator
       screenOptions={{
+        headerShown: false,
         headerStyle: { backgroundColor: '#131921' },
         headerTintColor: '#FFFFFF',
         tabBarActiveTintColor: '#FF9900',

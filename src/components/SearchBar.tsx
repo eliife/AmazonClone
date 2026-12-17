@@ -11,7 +11,7 @@ export default function SearchBar() {
         style={styles.input}
         value={query}
         onChangeText={setQuery}
-        placeholder="Amazon Klon'da Ara"
+        placeholder="Amazon'da Ara"
         placeholderTextColor="#6B7280"
         returnKeyType="search"
       />

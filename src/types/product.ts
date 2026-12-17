@@ -9,4 +9,8 @@ export type Product = {
     rate: number;
     count: number;
   };
+  discountPercentage?: number;
+  stock?: number;
+  brand?: string;
+  images?: string[];
 };

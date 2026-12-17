@@ -9,7 +9,11 @@ type DummyProduct = {
   price: number;
   rating: number;
   thumbnail: string;
+  images?: string[];
+  brand?: string;
   reviews?: unknown[];
+  discountPercentage?: number;
+  stock?: number;
 };
 
 type DummyProductsResponse = {
@@ -27,6 +31,10 @@ export async function getProducts(): Promise<Product[]> {
     category: p.category,
     image: p.thumbnail,
     rating: { rate: p.rating, count: p.reviews?.length ?? 0 },
+    discountPercentage: p.discountPercentage,
+    stock: p.stock,
+    brand: p.brand,
+    images: p.images,
   }));
 }
 

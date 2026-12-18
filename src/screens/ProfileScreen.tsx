@@ -2,6 +2,7 @@ import React from 'react';
 import {
   View,
   Text,
+  Image,
   ScrollView,
   ActivityIndicator,
   TouchableOpacity,
@@ -14,6 +15,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types/navigation';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { logoutUser } from '../redux/slices/authSlice';
+import { removeFavorite } from '../redux/slices/favoritesSlice';
 import SearchBar from '../components/SearchBar';
 
 const FEATURES = [
@@ -91,6 +93,7 @@ export default function ProfileScreen() {
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const dispatch = useAppDispatch();
   const { user, initializing } = useAppSelector(state => state.auth);
+  const favorites = useAppSelector(state => state.favorites.items);
 
   const firstName = (user?.displayName || 'Kullanıcı').trim().split(' ')[0];
 
@@ -160,8 +163,65 @@ export default function ProfileScreen() {
             </Section>
 
             <Section title="Listeler ve Kayıtlar" withArrow>
-              <Text style={styles.sectionText}>Hiç liste oluşturmadınız.</Text>
-              <OutlineButton label="Bir Liste Oluştur" onPress={notAvailable} />
+              {favorites.length === 0 ? (
+                <>
+                  <Text style={styles.sectionText}>
+                    Hiç liste oluşturmadınız.
+                  </Text>
+                  <OutlineButton
+                    label="Bir Liste Oluştur"
+                    onPress={notAvailable}
+                  />
+                </>
+              ) : (
+                <>
+                  <Text style={styles.sectionText}>
+                    Favorilerim ({favorites.length})
+                  </Text>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.favList}
+                  >
+                    {favorites.map(fav => {
+                      const uri =
+                        fav.thumbnail || fav.image || fav.images?.[0];
+                      return (
+                        <TouchableOpacity
+                          key={fav.id}
+                          style={styles.favCard}
+                          activeOpacity={0.8}
+                          onPress={() =>
+                            navigation.navigate('ProductDetail', {
+                              productId: fav.id,
+                            })
+                          }
+                        >
+                          {uri ? (
+                            <Image
+                              source={{ uri }}
+                              style={styles.favImage}
+                              resizeMode="contain"
+                            />
+                          ) : (
+                            <View
+                              style={[styles.favImage, styles.favPlaceholder]}
+                            />
+                          )}
+                          <Text style={styles.favTitle} numberOfLines={2}>
+                            {fav.title}
+                          </Text>
+                          <TouchableOpacity
+                            onPress={() => dispatch(removeFavorite(fav.id))}
+                          >
+                            <Text style={styles.favRemove}>Kaldır</Text>
+                          </TouchableOpacity>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </ScrollView>
+                </>
+              )}
             </Section>
 
             <Section title="Hesabım" withArrow>
@@ -316,6 +376,21 @@ const styles = StyleSheet.create({
   buttonRow: { flexDirection: 'row' },
   rowButton: { flex: 1, marginRight: 8 },
   logout: { marginHorizontal: 12, marginTop: 28 },
+
+  favList: { paddingBottom: 4 },
+  favCard: {
+    width: 120,
+    marginRight: 12,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: 8,
+    padding: 8,
+    backgroundColor: '#FFFFFF',
+  },
+  favImage: { width: '100%', height: 90, marginBottom: 6 },
+  favPlaceholder: { backgroundColor: '#E5E7EB', borderRadius: 4 },
+  favTitle: { fontSize: 12, color: '#131921', marginBottom: 4 },
+  favRemove: { fontSize: 12, color: '#007185' },
 
   content: { padding: 16 },
   title: {

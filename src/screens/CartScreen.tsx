@@ -22,6 +22,7 @@ import {
   removeFromCart,
 } from '../redux/slices/cartSlice';
 import { fetchProducts } from '../redux/slices/productSlice';
+import { saveForLater, removeSaved } from '../redux/slices/savedForLaterSlice';
 import SearchBar from '../components/SearchBar';
 import PriceText, { formatMoney } from '../components/PriceText';
 import { deliveryDateText } from '../utils/delivery';
@@ -70,8 +71,8 @@ export default function CartScreen() {
   const items = useAppSelector(state => state.cart.items);
   const products = useAppSelector(state => state.products.items);
   const productsStatus = useAppSelector(state => state.products.status);
+  const savedForLater = useAppSelector(state => state.savedForLater.items);
   const [deselected, setDeselected] = useState<number[]>([]);
-  const [savedForLater, setSavedForLater] = useState<Product[]>([]);
 
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const totalsY = useRef(0);
@@ -117,18 +118,16 @@ export default function CartScreen() {
   const handleSaveForLater = (product: Product) => {
     dispatch(removeFromCart(product.id));
     setDeselected(prev => prev.filter(x => x !== product.id));
-    setSavedForLater(prev =>
-      prev.some(p => p.id === product.id) ? prev : [product, ...prev],
-    );
+    dispatch(saveForLater(product));
   };
 
   const handleMoveToCart = (product: Product) => {
-    setSavedForLater(prev => prev.filter(p => p.id !== product.id));
+    dispatch(removeSaved(product.id));
     dispatch(addToCart(product));
   };
 
   const handleRemoveSaved = (productId: number) => {
-    setSavedForLater(prev => prev.filter(p => p.id !== productId));
+    dispatch(removeSaved(productId));
   };
 
   const openProduct = (id: number) =>

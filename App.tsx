@@ -4,6 +4,8 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { store } from './src/redux/store';
 import { setCart } from './src/redux/slices/cartSlice';
 import { setUser } from './src/redux/slices/authSlice';
+import { loadFavorites } from './src/redux/slices/favoritesSlice';
+import { loadSavedForLater } from './src/redux/slices/savedForLaterSlice';
 import { loadCart, saveCart } from './src/services/cartStorage';
 import { auth } from './src/services/firebase';
 import AppNavigator from './src/navigation/AppNavigator';
@@ -28,6 +30,11 @@ export default function App() {
       .catch(e => console.warn('[cart] başlatma hatası:', e));
 
     return () => unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    store.dispatch(loadFavorites());
+    store.dispatch(loadSavedForLater());
   }, []);
 
   useEffect(() => {

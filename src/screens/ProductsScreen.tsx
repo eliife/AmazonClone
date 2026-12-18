@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
@@ -19,6 +19,7 @@ import {
   removeFromCart,
   decreaseQuantity,
 } from '../redux/slices/cartSlice';
+import { toggleFavorite } from '../redux/slices/favoritesSlice';
 import SearchBar from '../components/SearchBar';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Products'>;
@@ -44,7 +45,7 @@ export default function ProductsScreen({ navigation, route }: Props) {
   const dispatch = useAppDispatch();
   const { items, status, error } = useAppSelector(state => state.products);
   const cartItems = useAppSelector(state => state.cart.items);
-  const [favorites, setFavorites] = useState<Record<string, boolean>>({});
+  const favoriteItems = useAppSelector(state => state.favorites.items);
 
   useEffect(() => {
     if (status === 'idle') {
@@ -52,9 +53,25 @@ export default function ProductsScreen({ navigation, route }: Props) {
     }
   }, [status, dispatch]);
 
-  const toggleFavorite = (id: string | number) => {
-    const key = String(id);
-    setFavorites(prev => ({ ...prev, [key]: !prev[key] }));
+  const handleToggleFavorite = (product: (typeof items)[number]) => {
+    const media = product as {
+      image?: string;
+      thumbnail?: string;
+      images?: string[];
+      brand?: string;
+    };
+    dispatch(
+      toggleFavorite({
+        id: product.id,
+        title: product.title,
+        price: product.price,
+        category: product.category,
+        brand: media.brand,
+        thumbnail: media.thumbnail,
+        image: media.image,
+        images: media.images,
+      }),
+    );
   };
 
   const handleAddToCart = (product: (typeof items)[number]) => {
@@ -135,7 +152,7 @@ export default function ProductsScreen({ navigation, route }: Props) {
         renderItem={({ item }) => {
           const { wholeFormatted, cents } = formatPriceParts(item.price);
           const previousPrice = formatPriceParts(item.price * 1.15);
-          const isFav = !!favorites[String(item.id)];
+          const isFav = favoriteItems.some(fav => fav.id === item.id);
           const matchedCartItem = cartItems.find(
             cartItem => cartItem.product.id === item.id,
           );
@@ -186,7 +203,7 @@ export default function ProductsScreen({ navigation, route }: Props) {
                 <TouchableOpacity
                   style={styles.heartBtn}
                   activeOpacity={0.75}
-                  onPress={() => toggleFavorite(item.id)}
+                  onPress={() => handleToggleFavorite(item)}
                 >
                   <Text style={[styles.heartIcon, isFav && styles.heartActive]}>
                     {isFav ? '♥' : '♡'}

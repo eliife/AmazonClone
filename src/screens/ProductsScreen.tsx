@@ -42,6 +42,7 @@ function renderStars(rating = 4.2) {
 
 export default function ProductsScreen({ navigation, route }: Props) {
   const category = route.params?.category;
+  const deals = route.params?.deals;
   const dispatch = useAppDispatch();
   const { items, status, error } = useAppSelector(state => state.products);
   const cartItems = useAppSelector(state => state.cart.items);
@@ -112,11 +113,19 @@ export default function ProductsScreen({ navigation, route }: Props) {
     );
   }
 
-  const visibleItems = category
+    const visibleItems = deals
+    ? items
+        .filter(item => (item.discountPercentage ?? 0) >= 10)
+        .sort(
+          (a, b) => (b.discountPercentage ?? 0) - (a.discountPercentage ?? 0),
+        )
+    : category
     ? items.filter(item => item.category === category)
     : items;
 
-  const headerText = category
+  const headerText = deals
+    ? `Fırsatlar: ${visibleItems.length} ürün`
+    : category
     ? `${category.replace(/-/g, ' ')}: ${visibleItems.length} ürün`
     : `${visibleItems.length} ürün`;
 

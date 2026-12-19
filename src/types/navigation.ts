@@ -9,7 +9,7 @@ export type MainTabParamList = {
 
 export type RootStackParamList = {
   Main: NavigatorScreenParams<MainTabParamList>;
-  Products: { category?: string } | undefined;
+  Products: { category?: string; deals?: boolean } | undefined;
   ProductDetail: { productId: number };
   Login: undefined;
   Register: { email?: string } | undefined;

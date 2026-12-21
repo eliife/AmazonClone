@@ -312,19 +312,53 @@ export default function CartScreen() {
 
       {items.length === 0 ? (
         <ScrollView style={styles.body}>
-          <View style={styles.emptyTop}>
-            <View style={styles.illustration}>
-              <Text style={styles.illustrationEmoji}>🛒</Text>
-            </View>
-            <View style={styles.emptyTexts}>
-              <Text style={styles.emptyTitle}>Amazon Klon Sepetiniz boş</Text>
-              <TouchableOpacity onPress={() => navigation.navigate('Products')}>
-                <Text style={styles.link}>Kaldığınız yerden devam edin</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-          {renderRecommendedSection()}
-          {renderSavedSection()}
+          {savedForLater.length === 0 ? (
+            <>
+              <View style={styles.emptyTop}>
+                <View style={styles.illustration}>
+                  <Text style={styles.illustrationEmoji}>🛒</Text>
+                </View>
+                <View style={styles.emptyTexts}>
+                  <Text style={styles.emptyTitle}>
+                    Amazon Klon Sepetiniz boş
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.padded}>
+                <TouchableOpacity
+                  style={styles.yellowButton}
+                  onPress={() => navigation.navigate('Products')}
+                >
+                  <Text style={styles.yellowButtonText}>
+                    Alışverişe devam et
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </>
+          ) : (
+            <>
+              <View style={styles.emptyTop}>
+                <View style={styles.illustration}>
+                  <Text style={styles.illustrationEmoji}>🛒</Text>
+                </View>
+                <View style={styles.emptyTexts}>
+                  <Text style={styles.emptyTitle}>
+                    Amazon Klon Sepetiniz boş
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => navigation.navigate('Products')}
+                  >
+                    <Text style={styles.link}>
+                      Kaldığınız yerden devam edin
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              {renderSavedSection()}
+            </>
+          )}
         </ScrollView>
       ) : (
         <ScrollView

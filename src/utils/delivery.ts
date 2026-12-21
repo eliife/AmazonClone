@@ -8,4 +8,4 @@ export function deliveryDateText(daysAhead = 4): string {
   const d = new Date();
   d.setDate(d.getDate() + daysAhead);
   return `${d.getDate()} ${MONTHS[d.getMonth()]} ${DAYS[d.getDay()]}`;
-}
+} 

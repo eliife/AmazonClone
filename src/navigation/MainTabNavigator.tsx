@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text } from 'react-native';
+import { Alert, Text } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import HomeScreen from '../screens/HomeScreen';
@@ -13,6 +13,10 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 const tabIcon = (emoji: string) => () => (
   <Text style={{ fontSize: 20 }}>{emoji}</Text>
 );
+
+function AssistantPlaceholderScreen() {
+  return null;
+}
 
 export default function MainTabNavigator() {
   return (
@@ -44,6 +48,24 @@ export default function MainTabNavigator() {
         name="Categories"
         component={CategoriesScreen}
         options={{ title: 'Kategoriler', tabBarIcon: tabIcon('☰') }}
+      />
+      <Tab.Screen
+        name={'Assistant' as keyof MainTabParamList}
+        component={AssistantPlaceholderScreen}
+        listeners={{
+          tabPress: (e) => {
+            e.preventDefault();
+            Alert.alert('Bilgi', 'Bu özellik demo sürümünde bulunmuyor.');
+          },
+        }}
+        options={{
+          title: 'Asistan',
+          tabBarIcon: () => (
+            <Text style={{ fontSize: 22, fontWeight: '700', color: '#2563EB', lineHeight: 24 }}>
+              a
+            </Text>
+          ),
+        }}
       />
     </Tab.Navigator>
   );
